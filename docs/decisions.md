@@ -1678,3 +1678,13 @@ crops. The window is a 1280x720 stage, so on a 32:9 screen (5120x1440) it scaled
 big, top and bottom cut off. 16:9 looks the same in every mode, so it went unseen. `movieFlags = 1` (ShowAll)
 fits the whole window by the shorter side, centred. The registration lasts a game session: the fix shows after a
 restart. 0.6.2, script only.
+
+## S-103 — An in-game manual for Wiki Framework (owner via the Watcher, 2026-12-03)
+
+Wiki Framework (Nexus 112143) reads `Data/WikiFramework/<mod>.json` and builds a page from a mod's MCM when there is
+none. Silhouette ships `data/WikiFramework/Silhouette.json`: "mod" is the MCM modName, so it replaces the automatic
+page, and the Settings page carries `"mcm": true` (the live MCM listing appended). Ten pages: overview, who gets which
+body, the picker window, your character, your own presets, ORefit, requirements, settings, compatibility, what to check
+when a body does not change. Key and setting tokens show the player's own binds and values. A soft integration: no
+plugin, master or script; without Wiki Framework the file does nothing. make-release refuses a manual whose "version"
+is not VERSION and an archive without it. Checked with WikiFrameworkTests.exe: 0 problems. 0.6.3.

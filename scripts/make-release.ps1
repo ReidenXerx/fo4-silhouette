@@ -134,6 +134,10 @@ Copy-Item (Join-Path $data 'F4SE') $out -Recurse -Force
 Copy-Item (Join-Path $data 'MCM') $out -Recurse -Force
 Copy-Item (Join-Path $data 'Silhouette.esp') $out -Force
 Copy-Item (Join-Path $data 'Tools') $out -Recurse -Force
+# The in-game manual for Wiki Framework (Nexus 112143), a soft integration: a plain json it reads, nothing without it.
+$manual = Join-Path $data 'WikiFramework\Silhouette.json'
+if ((Get-Content $manual -Raw | ConvertFrom-Json).version -ne $version) { throw "$manual names another version than $version - rerun its writer or fix its ""version""." }
+Copy-Item (Join-Path $data 'WikiFramework') $out -Recurse -Force
 Copy-Item $dll (Join-Path $out 'F4SE\Plugins\Silhouette.dll') -Force
 # The dll keeps no folder of this machine: sources trimmed by /d1trimfile, the pdb named by /PDBALTPATH (CMakeLists.txt).
 $dllText = [System.Text.Encoding]::GetEncoding(28591).GetString([System.IO.File]::ReadAllBytes($dll))
@@ -204,7 +208,7 @@ try {
 } finally {
     $archive.Dispose()
 }
-$wanted = @('fomod/ModuleConfig.xml', 'fomod/info.xml', 'Interface/SilhouetteMenu.swf') + @($atlases | ForEach-Object { "Textures/Silhouette/$($_.Name)" })
+$wanted = @('fomod/ModuleConfig.xml', 'fomod/info.xml', 'Interface/SilhouetteMenu.swf', 'WikiFramework/Silhouette.json') + @($atlases | ForEach-Object { "Textures/Silhouette/$($_.Name)" })
 foreach ($w in $wanted) {
     if ($entries -notcontains $w) { Remove-Item -Force $zip; throw "The archive has no $w - nothing was packed." }
 }

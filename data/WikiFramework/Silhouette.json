@@ -1,0 +1,190 @@
+{
+  "mod": "Silhouette",
+  "name": "Silhouette",
+  "version": "0.6.3",
+  "author": "DuduPhudu",
+  "nexus": 109439,
+  "requires": [
+    "Silhouette.esp"
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "text": [
+        "# Silhouette",
+        "Every NPC gets a body of their own the first time you meet them, and keeps it. Named characters get one that fits who they are, factions draw from pools in their own look, everyone else from Silhouette's pool: mostly ordinary, some rough, a rare fine one. OBody NG's ideas, for Fallout 4.",
+        "",
+        "# What it does",
+        "- **Bodies for everyone**: who gets which body, see [[bodies]]",
+        "- **The picker window**: choose a body for anyone, or for yourself, from a grid of pictures, see [[picker]]",
+        "- **Your character**: never rolled; you choose, see [[player]]",
+        "- **Your own presets**: your BodySlide presets join the pickers, and NPCs too if you like, see [[yours]]",
+        "- **Clothes (ORefit)**: a clothed shape while dressed, see [[clothes]]",
+        "",
+        "# Start here",
+        "- [[requirements]]: what has to be installed, and how bodies must be built",
+        "- [[settings]]: every MCM option, with its value now",
+        "- [[compat]]: other mods, companions, outfits",
+        "- [[problems]]: what to check when a body does not change"
+      ]
+    },
+    {
+      "id": "bodies",
+      "title": "Who gets which body",
+      "text": [
+        "# The first time you meet them",
+        "Silhouette decides each person's body once and keeps it, through LooksMenu's BodyGen. In this order, the first that applies wins:",
+        "- **Your pick**: a body you gave them in the picker window or MCM. Nothing changes it afterwards.",
+        "- **Named characters**: hundreds of named people have a body of their own, drawn from their stories (Diamond City's on the sardonic side), people of Tales from the Commonwealth and other mods included.",
+        "- **Factions**: the Brotherhood, Minutemen, Gunners, raiders, the Institute and others draw from pools in their own look. Faction bodies: {setting:Silhouette:bFactionPools:General|On}",
+        "- **Your own presets**: a share of everyone else wears one of yours, see [[yours]].",
+        "- **Everyone else**: Silhouette's pool.",
+        "",
+        "# Small details",
+        "Each person gets their own nipples (and genital shape for women, ball size for men), within measured ranges.",
+        "- Nipple variety: {setting:Silhouette:bNippleRand:General|On}",
+        "- Genital variety: {setting:Silhouette:bGenitalRand:General|On} (never the shaft)",
+        "",
+        "# Saves that never had Silhouette",
+        "Fresh start: {setting:Silhouette:bFreshStart:General|On}. On a save new to Silhouette, Reset everyone runs once by itself, so people you already met get bodies too.",
+        "",
+        "# People other mods marked first",
+        "LooksMenu skips anyone another mod already gave morphs (an AAF scene, for one). For 24 in-game hours after Silhouette first loads, such people nearby get a body and keep those morphs. MCM > Silhouette > Bodies opens another 24 hours."
+      ]
+    },
+    {
+      "id": "picker",
+      "title": "The picker window",
+      "text": [
+        "# Choosing a body for someone",
+        "Aim at an NPC, then open the window with its key, or with MCM > Silhouette > The NPC in your sights > Open picker window (it opens when you close the menu).",
+        "- The window's key: {key:Silhouette:window|not set}",
+        "- **Them / Me** tabs: the NPC you aimed at, or you.",
+        "- Click a preset: it goes on them live while the camera frames them and they stand still.",
+        "- Filters: All, People, Plain, Rough, Fine, Yours.",
+        "- **Apply** keeps it. **Cancel** puts back exactly what they had.",
+        "Companions nearby are held still too. The window does not open in combat.",
+        "",
+        "# Hotkeys in the world",
+        "Without the window, try presets on them where they stand. Bind the keys in MCM > Silhouette > The NPC in your sights.",
+        "- Pick the NPC in your sights: {key:Silhouette:pick|not set}",
+        "- Next preset / previous preset: {key:Silhouette:next|not set} / {key:Silhouette:previous|not set}",
+        "- Keep the one they are trying on: {key:Silhouette:keep|not set}",
+        "- Put back what they had: {key:Silhouette:cancel|not set}",
+        "",
+        "# Also in MCM",
+        "The NPC in your sights: a preset list a sex, **Give them this preset**, **Reset** (Silhouette decides again) and **Which body do they have?**",
+        "> Your own presets have no picture: the pictures are drawn when Silhouette is built. Click one to see it on the character."
+      ]
+    },
+    {
+      "id": "player",
+      "title": "Your character",
+      "text": [
+        "# Never rolled",
+        "Your character keeps the most average body until you choose one.",
+        "- In the picker window's **Me** tab, with every preset that fits your body, yours included.",
+        "- Or in MCM > Silhouette > Bodies: choose a preset for your sex, then **Apply to my character**. It replaces LooksMenu's body sliders; other mods' morphs stay.",
+        "- **Back to the default**: the most average body again.",
+        "- **Which body do I have?** names the preset Silhouette last gave you."
+      ]
+    },
+    {
+      "id": "yours",
+      "title": "Your own presets",
+      "text": [
+        "# In the pickers",
+        "Every BodySlide preset in Data/Tools/BodySlide/SliderPresets joins the picker window by itself, read the way BodySlide builds it. They are read once when the game starts: restart after saving a new one.",
+        "- They show in the picker window (filter **Yours**), not in the MCM lists.",
+        "- A preset made for another body is left out when too few of its sliders are on yours.",
+        "- Names with outfit, clothing or clothed, names ending in -refit, and names Silhouette or CBBE/BodyTalk already use are skipped.",
+        "- Silhouette.log lists the ones that joined and the reason for each one left out.",
+        "",
+        "# On NPCs",
+        "Your own presets on NPCs: {setting:Silhouette:fOwnShare:General|0} of every 100 NPCs Silhouette shapes wear one of yours instead (0 is off, 100 only yours). Named characters, your picks and your rules always win."
+      ]
+    },
+    {
+      "id": "clothes",
+      "title": "Clothes (ORefit)",
+      "text": [
+        "# A clothed shape",
+        "While someone is dressed, the body is held together and lifted; under heavy clothes the nipples flatten (on outfits built with those sliders). The moment they undress they are exactly their own body again. Never on you or in power armour.",
+        "- ORefit: {setting:Silhouette:bORefit:General|On}",
+        "",
+        "# Outfits need morphs",
+        "An outfit only takes a body's shape if BodySlide built it with **Build Morphs** ticked. One built without keeps a single shape, whatever body is under it."
+      ]
+    },
+    {
+      "id": "requirements",
+      "title": "Requirements",
+      "text": [
+        "# Needed",
+        "- Fallout 4 old-gen 1.10.163 or Anniversary 1.11.x, with its F4SE",
+        "- **Runtime Database** (Nexus 108394)",
+        "- **LooksMenu**, with BodyGen on (the default)",
+        "- **MCM**",
+        "- **Invisible Dead Body Fix** (Nexus 93614): with BodyGen on, corpses the game places show only head and hands without it",
+        "- **BodySlide** with your body: CBBE for women, BodyTalk for men (one of the two is enough)",
+        "",
+        "# Building your bodies",
+        "Build your body AND your outfits from a **zeroed** preset (\"CBBE Zeroed Sliders\", \"BT - Zero\") with **Build Morphs** ticked. Silhouette gives the shape; a shape baked into the body would be added to every one it gives.",
+        "",
+        "# Checking",
+        "MCM > Silhouette > Settings > **How is Silhouette doing?** says what is loaded and what is missing."
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "mcm": true,
+      "text": [
+        "Everything is in MCM > Silhouette, on three pages: Bodies, The NPC in your sights, Settings.",
+        "- Faction bodies, Fresh start, variety: [[bodies]]",
+        "- Your own presets on NPCs: [[yours]]",
+        "- ORefit: [[clothes]]",
+        "- Tell me when a change I asked for waits: {setting:Silhouette:bNotices:General|On}. A change asked for while another mod has them busy in a scene waits for the scene to end; a notification says so.",
+        "",
+        "# Everyone at once",
+        "- **Refresh the people around me**: same presets, values again (after you edit a preset or rebuild bodies)",
+        "- **Give the people around me new bodies**: everyone nearby rolls again (never you)",
+        "- **Reset everyone**: forgets every body, your picks too, and decides them all again. Press twice; cannot be undone."
+      ]
+    },
+    {
+      "id": "compat",
+      "title": "Compatibility",
+      "text": [
+        "# Works with",
+        "- **AAF** and other scene mods: a body change waits until the scene ends; their morphs stay.",
+        "- Other mods' morphs (pregnancy, AAF) are kept on every change.",
+        "- Companions are shaped like anyone else, and the window holds them still.",
+        "- Other mods can use Silhouette:API, with OBody NG's function names.",
+        "",
+        "# Not shaped",
+        "- **Servitron** robots: their parts are not bodies LooksMenu can shape.",
+        "- Children, and races Silhouette is not told about.",
+        "- A companion or NPC wearing a body mesh of their own that BodySlide did not build with morphs.",
+        "",
+        "# Removing Silhouette",
+        "Disable Silhouette.esp and remove its files; bodies stay as they are. Never go back by installing an older Silhouette.esp: remove it entirely instead."
+      ]
+    },
+    {
+      "id": "problems",
+      "title": "When a body does not change",
+      "text": [
+        "# Check in this order",
+        "- **Undress them** and try again. If it changes now, their outfit was built without morphs, see [[clothes]].",
+        "- No change undressed either: they wear a body that is not your BodySlide build (a companion's own mesh, or another mod's replacer winning over your build).",
+        "- They are in a scene or in combat: the change waits until it ends.",
+        "- A cell change or reloading the save puts everything on again.",
+        "",
+        "# The log",
+        "Documents/My Games/Fallout4/F4SE/Silhouette.log names each person and what happened to them. MCM > Silhouette > Settings > **How is Silhouette doing?** says what is missing."
+      ]
+    }
+  ]
+}
