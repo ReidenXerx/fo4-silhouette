@@ -1725,3 +1725,17 @@ General-mods' tests (12-24) saw the picker not open, with nothing in Silhouette.
   opening is closed again.
 
 Every way out logs "window: not opened - <why>". The messages on screen are unchanged.
+
+## S-106 — Companions get their shape put back after every loading screen (12-27, 0.6.7)
+
+woosinator2008 (Ivy, via Watcher): Ivy lost her body shape every time she entered Underground Hideout (Nexus
+4756) by its lift. MCM "Refresh the people around me" fixed it until the next ride. Fo4-mcp reproduced it in
+Ivy dev (r48c): the lift MoveTo's the followers with the player, and on the FIRST ride into the cell that
+session Ivy arrived unshaped, one worn piece not drawn either. The second ride was clean. Silhouette wrote
+nothing to her (its log has no line about her). Not reproduced by `coc` + MoveTo (r48, r48b).
+
+Fix: the bridge registers for LoadingMenu; one second after it closes, every loaded companion
+(CurrentCompanionFaction, `Silhouette:DLL.WindowCompanions`) not dead and not AAF-busy gets one
+`BodyGen.UpdateMorphs`. Nothing is written, only their stored values put on again. Event-driven, a handful of
+BodyGen calls per loading screen. Papyrus only; protocol unchanged. Companions only: that is who the game
+brings along through a load.

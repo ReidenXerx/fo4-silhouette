@@ -142,6 +142,9 @@ Function Connect()
 		Return
 	EndIf
 	_plugin = True
+	; S-106: companions get their shape put back after every loading screen. Registered on every load: a
+	; menu registration can be lost with a save (another mod's dead script drops the whole set).
+	RegisterForMenuOpenCloseEvent("LoadingMenu")
 	Silhouette:DLL.Log("bridge connected - " + Silhouette:DLL.Status())
 	If !_refitKeyword
 		Silhouette:DLL.Log("Silhouette.esp holds no refit keyword (an older Silhouette.esp?): ORefit stays off")
@@ -655,6 +658,12 @@ Function OnWindowTarget(String asMode)
 EndFunction
 
 Event OnMenuOpenCloseEvent(string asMenuName, bool abOpening)
+	If asMenuName == "LoadingMenu"
+		If !abOpening && _plugin
+			CallFunctionNoWait("ReapplyCompanions", new Var[0])  ; waits, so off this event's stack
+		EndIf
+		Return
+	EndIf
 	If asMenuName == "PauseMenu"
 		If !abOpening && _winAfterMenu
 			_winAfterMenu = False
@@ -685,6 +694,32 @@ Event OnMenuOpenCloseEvent(string asMenuName, bool abOpening)
 	_winApplied = False
 	_winClosing = False
 EndEvent
+
+; S-106: a companion the game brings along through a loading screen can come in unshaped. Measured 12-27 (Fo4-mcp
+; r48c): Underground Hideout's lift MoveTo's the followers with the player; on the first ride into the cell Ivy
+; arrived with LooksMenu's stored morphs not on her body (one worn piece not drawn either) and stayed so until
+; the next load, while Silhouette wrote nothing to her -- MCM "Refresh the people around me" brought her back.
+; Their stored values are put on again, nothing is written: one UpdateMorphs per loaded companion.
+Function ReapplyCompanions()
+	Utility.Wait(1.0)  ; game time: they are placed and drawn once the loading screen is gone
+	If !_plugin || !_looksMenu
+		Return
+	EndIf
+	Int[] all = Silhouette:DLL.WindowCompanions()
+	Int done = 0
+	Int i = 0
+	While all && i < all.Length
+		Actor a = Game.GetForm(all[i]) as Actor
+		If a && a.Is3DLoaded() && !a.IsDead() && !Busy(a)
+			BodyGen.UpdateMorphs(a)
+			done += 1
+		EndIf
+		i += 1
+	EndWhile
+	If done > 0
+		Silhouette:DLL.Log("after a loading screen: " + done + " companion(s) given their shape again")
+	EndIf
+EndFunction
 
 ; Waits for a try still being put on (at most 5 seconds): what is put back must come after it.
 Function WindowSettle()
