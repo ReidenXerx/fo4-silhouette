@@ -152,7 +152,7 @@ def main():
     (fomod / 'info.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <fomod>
   <Name>Silhouette</Name>
-  <Author>Dudu'sButt</Author>
+  <Author>DuduPhudu</Author>
   <Version>{esc(version)}</Version>
   <Website>https://www.nexusmods.com/fallout4/mods/109439</Website>
   <Description>OBody NG's body distribution for Fallout 4.</Description>
