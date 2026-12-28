@@ -39,7 +39,9 @@ namespace SH::Game
 	// Main thread: the companions the game is simulating around the player (CurrentCompanionFaction), their
 	// bodies built. The window holds them still while it is open: sandboxing, they walked through the shot
 	// (alasdairn, 2026-10-30; Quartermaster 1.0.6's WindowCompanions).
-	[[nodiscard]] std::vector<std::uint32_t> Companions();
+	// a_former (S-107) also counts anyone who ever was one (HasBeenCompanionFaction): a dismissed companion
+	// living at a home the player walks back into.
+	[[nodiscard]] std::vector<std::uint32_t> Companions(bool a_former = false);
 	[[nodiscard]] bool          IsFemale(RE::Actor* a_actor);  // the BODY's sex (S-86); LooksMenu keeps morphs under the flag's
 	[[nodiscard]] std::uint32_t BaseOf(RE::Actor* a_actor);
 	[[nodiscard]] std::string   NameOf(RE::Actor* a_actor);  // the name the player sees

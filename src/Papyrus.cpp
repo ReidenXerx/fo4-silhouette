@@ -26,7 +26,7 @@ namespace SH::Papyrus
 		// tab lists the catalog's presets, the player's own BodySlide presets among them (0.3.3).
 		// 9: BodyFemale (S-86), and the bridge writes LooksMenu under the actor's own sex, OrderFemale being the body's.
 		// 10: Configure takes the share of NPCs drawn from the player's own presets (S-99).
-		constexpr std::int32_t kProtocol = 10;
+		constexpr std::int32_t kProtocol = 11;
 
 		using Str = RE::BSFixedString;
 
@@ -493,6 +493,17 @@ namespace SH::Papyrus
 			return out;
 		}
 
+		// S-107: who gets their shape put back after a loading screen -- companions, and with a_former anyone who
+		// ever was one (a dismissed companion at home in the cell the player came back to).
+		std::vector<std::int32_t> LoadedCompanions(std::monostate, bool a_former)
+		{
+			std::vector<std::int32_t> out;
+			for (const auto id : Game::Companions(a_former)) {
+				out.push_back(static_cast<std::int32_t>(id));
+			}
+			return out;
+		}
+
 		// S-86: the sex of the body they wear, which picks presets -- not the flag LooksMenu files morphs under.
 		bool BodyFemale(std::monostate, std::int32_t a_actor) { return Game::IsFemale(Game::ActorFor(Ref(a_actor))); }
 
@@ -612,6 +623,7 @@ namespace SH::Papyrus
 		Bind(a_vm, "NameOf"sv, NameOf, main);
 		Bind(a_vm, "BodyFemale"sv, BodyFemale, main);
 		Bind(a_vm, "WindowCompanions"sv, WindowCompanions, main);
+		Bind(a_vm, "LoadedCompanions"sv, LoadedCompanions, main);
 
 		logger::info("papyrus: {} bound (protocol {})", kScript, kProtocol);
 		return true;

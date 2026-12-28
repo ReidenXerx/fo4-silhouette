@@ -1739,3 +1739,16 @@ Fix: the bridge registers for LoadingMenu; one second after it closes, every loa
 `BodyGen.UpdateMorphs`. Nothing is written, only their stored values put on again. Event-driven, a handful of
 BodyGen calls per loading screen. Papyrus only; protocol unchanged. Companions only: that is who the game
 brings along through a load.
+
+## S-107 — Former companions get their shape put back too (12-28, 0.6.8)
+
+woosinator2008 (Ivy, via Watcher), after 0.6.7: with Ivy as a follower the hideout is fixed, but with AFT's
+"assign home" in Underground Hideout and Ivy dismissed, leaving and coming back finds her unshaped (clothes
+unchanged); Cait the same. Leaving with her or resetting her body fixes it. The code says why 0.6.7 missed it:
+the re-apply picks CurrentCompanionFaction only, and a dismissed companion is no longer in it.
+
+Fix: the re-apply after a loading screen also takes loaded actors in HasBeenCompanionFaction (Fallout4.esm
+000A1B85, read from the master), which the game's follower system adds on recruiting and never removes.
+New native `Silhouette:DLL.LoadedCompanions(abFormer)`; `WindowCompanions` (the window holding companions
+still) is unchanged. Protocol 11. Still companions only, not every shaped NPC: a handful of UpdateMorphs per
+loading screen, and nobody else has been reported losing a shape this way.

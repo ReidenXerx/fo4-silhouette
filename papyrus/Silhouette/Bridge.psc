@@ -49,7 +49,7 @@ Int Property SourcePicker = 3 AutoReadOnly
 Int Property LaneUrgent = 0 AutoReadOnly
 ; What RunOrder below does, and the natives the menu calls. Silhouette.dll says what it
 ; expects; they must agree. 4: ResetEveryone (S-68).
-Int Property Protocol = 10 AutoReadOnly
+Int Property Protocol = 11 AutoReadOnly
 ; "Reset everyone" forgets every body, picks included: a second press within this long
 ; confirms the first. A minute, not ten seconds: the clock runs while the player reads the
 ; first press's message box, and the owner's first try ran out reading it.
@@ -700,12 +700,14 @@ EndEvent
 ; arrived with LooksMenu's stored morphs not on her body (one worn piece not drawn either) and stayed so until
 ; the next load, while Silhouette wrote nothing to her -- MCM "Refresh the people around me" brought her back.
 ; Their stored values are put on again, nothing is written: one UpdateMorphs per loaded companion.
+; S-107 (12-28, woosinator2008): a DISMISSED companion living in the hideout (AFT home) lost her shape the same way
+; when the player came back; Cait too. Former companions (HasBeenCompanionFaction) loaded around the player count.
 Function ReapplyCompanions()
 	Utility.Wait(1.0)  ; game time: they are placed and drawn once the loading screen is gone
 	If !_plugin || !_looksMenu
 		Return
 	EndIf
-	Int[] all = Silhouette:DLL.WindowCompanions()
+	Int[] all = Silhouette:DLL.LoadedCompanions(True)
 	Int done = 0
 	Int i = 0
 	While all && i < all.Length
@@ -717,7 +719,7 @@ Function ReapplyCompanions()
 		i += 1
 	EndWhile
 	If done > 0
-		Silhouette:DLL.Log("after a loading screen: " + done + " companion(s) given their shape again")
+		Silhouette:DLL.Log("after a loading screen: " + done + " companion(s), current or former, given their shape again")
 	EndIf
 EndFunction
 

@@ -961,11 +961,12 @@ namespace SH::Game
 		return static_cast<RE::Actor*>(form);
 	}
 
-	std::vector<std::uint32_t> Companions()
+	std::vector<std::uint32_t> Companions(bool a_former)
 	{
 		std::vector<std::uint32_t> out;
 		auto*      dh = RE::TESDataHandler::GetSingleton();
 		auto*      faction = dh ? dh->LookupForm<RE::TESFaction>(0x023C01, "Fallout4.esm"sv) : nullptr;  // CurrentCompanionFaction
+		auto*      former = a_former && dh ? dh->LookupForm<RE::TESFaction>(0x0A1B85, "Fallout4.esm"sv) : nullptr;  // HasBeenCompanionFaction
 		const auto lists = RE::ProcessLists::GetSingleton();
 		if (!faction || !lists) {
 			return out;
@@ -975,7 +976,7 @@ namespace SH::Game
 			auto*      actor = ptr.get();
 			// The actor's own factions: a companion joins CurrentCompanionFaction at runtime, not on the record.
 			// Quartermaster calls the same IsInFaction through this library on every runtime.
-			if (actor && Has3D(actor) && actor->IsInFaction(faction)) {
+			if (actor && Has3D(actor) && (actor->IsInFaction(faction) || (former && actor->IsInFaction(former)))) {
 				out.push_back(actor->GetFormID());
 			}
 		}
