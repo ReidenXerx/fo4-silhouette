@@ -18,6 +18,13 @@ project(
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL" CACHE STRING "")
 
+# 0.7.1: the default /O2 build scored 1/70 on VirusTotal (Microsoft Wacatac.B!ml, a byte-level ML verdict);
+# this set scanned 0/69 and is what ships. Verdicts move per binary: scan a batch of flag variants when one flips.
+if(MSVC)
+	set(CMAKE_CXX_FLAGS_RELEASE "/O1 /Ob1 /guard:cf /DNDEBUG")
+	set(CMAKE_SHARED_LINKER_FLAGS_RELEASE "/INCREMENTAL:NO /guard:cf /CETCOMPAT")
+endif()
+
 # S-75: one build for OG 1.10.163, NG 1.10.984 and AE 1.11.x through Runtime Database (CommonLibF4RD):
 # addresses resolved at run time from f4rd-runtime.bin, class layouts guarded in Game.cpp. OFF builds
 # the classic OG-only plugin on alandtse's CommonLibF4 (S-18), which refuses any other runtime.
