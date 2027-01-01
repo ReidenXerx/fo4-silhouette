@@ -168,6 +168,10 @@ namespace SH
 		std::vector<std::string> randomPool[2];
 		// S-91: races the config's distributeRaces adds that this build's BodyGen lines do not name (set at load).
 		std::vector<std::string> runtimeRaces;
+		// S-109: the config's blacklistedPresetsFromRandomDistribution, read in game: never given at random (set at
+		// load). A rule that names one of them by hand still gives it.
+		std::vector<std::string> notRandom;
+		[[nodiscard]] bool NotRandom(std::string_view a_preset) const;
 
 		// S-86: the body sex of a race with a pool of its own, whatever an actor's sex flag says; none otherwise.
 		[[nodiscard]] std::optional<bool> BodyFemaleOf(std::string_view a_race) const;
@@ -226,6 +230,13 @@ namespace SH
 	// Parses catalog.json. On failure returns nullopt and says why in a_error: a catalog that half
 	// parses is refused whole, because acting on half the rules is worse than acting on none.
 	[[nodiscard]] std::optional<Catalog> ParseCatalog(const nlohmann::json& a_doc, std::string& a_error);
+
+	// S-109, S-110: what the player's Silhouette_presetDistributionConfig.json says that a catalog made before the
+	// edit cannot know, read in game: blacklistedPresetsFromRandomDistribution, and factionFemale / factionMale --
+	// the user's own faction rules, which may name the player's own presets (so AddInstalledPresets runs first).
+	// A faction is named by its editor id (one Silhouette has a rule or pool for) or as "Plugin.esp|0x123456".
+	// Their rules go before every rule of the catalog. Returns one line per thing taken or left out, for the log.
+	std::vector<std::string> ApplyConfig(Catalog& a_catalog, const nlohmann::json& a_config);
 
 	// manifests/<stamp>.json -> marker -> what it means.
 	[[nodiscard]] std::optional<std::pair<std::uint32_t, std::unordered_map<std::string, ManifestEntry>>>

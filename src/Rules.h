@@ -17,6 +17,7 @@ namespace SH
 		std::vector<FormRef> factions;      // the NPC record's own factions, as OBody reads them
 		std::uint32_t        seed{ 0 };     // the reference's id: a rule with several presets picks the same one every time
 		std::uint32_t        salt{ 0 };     // Back to random's presses (S-60): each draws again; 0 = the draw by id alone
+		std::string          rolled;        // S-109: the preset the body on them names (read by the probe), "" unknown
 	};
 
 	enum class Tier

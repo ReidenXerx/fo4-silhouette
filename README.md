@@ -5,7 +5,7 @@ keeps it: an ordinary one most often, an unflattering one less often, a conventi
 rarely, from Silhouette's own pool. The Commonwealth's named people -- companions and major NPCs -- each
 have a body of their own.
 
-**Status:** 0.6.9 (the picker window's "Yours" filter works on the Me tab; the installer accepts LooksMenu before it is ticked). 0.6.8: dismissed companions living at a home keep their shape too. 0.6.7: companions keep their shape after a loading screen. 0.6.6: the picker window opens after a fight, and says in the log why it did not. 0.6.5: the picker window works with a controller. 0.6.4: the manual's Controls page. 0.6.3: an in-game manual for Wiki Framework (`data/WikiFramework/Silhouette.json`). 0.6.2: the picker window fits ultrawide screens. 0.6.1: shorter MCM help text, readable at MCM's size. 0.6.0: your own presets on NPCs (S-99, off by default) and the named people of Tales from
+**Status:** 0.7.0 (presets never given at random, and your own faction rules with your own presets, read from the config in game). 0.6.9: the picker window's "Yours" filter works on the Me tab; the installer accepts LooksMenu before it is ticked. 0.6.8: dismissed companions living at a home keep their shape too. 0.6.7: companions keep their shape after a loading screen. 0.6.6: the picker window opens after a fight, and says in the log why it did not. 0.6.5: the picker window works with a controller. 0.6.4: the manual's Controls page. 0.6.3: an in-game manual for Wiki Framework (`data/WikiFramework/Silhouette.json`). 0.6.2: the picker window fits ultrawide screens. 0.6.1: shorter MCM help text, readable at MCM's size. 0.6.0: your own presets on NPCs (S-99, off by default) and the named people of Tales from
 the Commonwealth and America Rising 2 (S-100). The picker window (S-79) -- choose anyone's body, or your own, from a grid of pictures,
 live on them while the camera frames them. One plugin for old-gen 1.10.163 and Anniversary 1.11.x through
 Runtime Database (S-75); your own BodySlide presets in the picker (S-76); the Diamond City pack (S-77); one
@@ -179,7 +179,9 @@ The archive is generated ready to play: Silhouette's own bodies, and in the pick
 BodyTalk ship (S-74); your other installed presets join the NPC picker by themselves (S-76). You need the
 generator below only to put them in the MCM dropdowns,
 to change the rules in `Silhouette_presetDistributionConfig.json`, or for a body you cannot build zeroed. A race
-added to its `distributeRaces` needs no generator: the plugin reads that list in game (S-91).
+added to its `distributeRaces` needs no generator: the plugin reads that list in game (S-91). So do `blacklistedPresetsFromRandomDistribution`
+(presets never given at random, S-109) and `factionFemale` / `factionMale` (your own faction rules, your own
+presets allowed; a faction by the editor id Silhouette knows or as `Plugin.esp|0x123456`, S-110).
 
 ## Use (the generator)
 

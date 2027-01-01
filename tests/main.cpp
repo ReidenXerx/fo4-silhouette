@@ -349,6 +349,82 @@ namespace
 			Check(moved, "S-99: Back to random draws the share again too");
 		}
 
+		// S-109: presets the player never wants given at random, read from the config in game
+		{
+			auto doc = BaseCatalog();
+			doc["rules"]["faction"][1]["pool"] = true;  // RaiderFaction: one of Silhouette's own pools, Slim or Curvy
+			auto cat = *Cat(doc);
+			cat.randomPool[1] = { "Curvy", "Slim", "Slim", "Athletic" };
+			const auto said = SH::ApplyConfig(cat, nlohmann::json{ { "blacklistedPresetsFromRandomDistribution", { "slim", "Nobody Here", 3 } } });
+			Check(cat.NotRandom("SLIM") && cat.NotRandom("Nobody Here") && !cat.NotRandom("Curvy"), "S-109: the list reads, in any case");
+			Check(std::ranges::any_of(said, [](const std::string& s) { return s.find("Nobody Here") != std::string::npos; }),
+				"S-109: a name no preset has is said in the log");
+			auto raider = Npc();
+			raider.factions = { { "Fallout4.esm", 3001 } };
+			bool never = true;
+			for (std::uint32_t id = 0xFF000800; id < 0xFF000840; ++id) {
+				raider.seed = id;
+				const auto r = SH::Decide(cat, raider);
+				never &= r.preset == "Curvy" && r.options == std::vector<std::string>{ "Curvy" };
+			}
+			Check(never, "S-109: a Silhouette faction pool never draws a left-out preset");
+			auto user = doc;
+			user["rules"]["faction"][1]["pool"] = false;
+			auto byHand = *Cat(user);
+			(void)SH::ApplyConfig(byHand, nlohmann::json{ { "blacklistedPresetsFromRandomDistribution", { "Slim" } } });
+			bool slim = false;
+			for (std::uint32_t id = 0xFF000800; id < 0xFF000840 && !slim; ++id) {
+				raider.seed = id;
+				slim = SH::Decide(byHand, raider).preset == "Slim";
+			}
+			Check(slim, "S-109: a user's own rule still gives what it names");
+			auto plain = Npc();
+			Check(SH::Decide(cat, plain).tier == SH::Tier::kNone, "S-109: BodyGen's roll stands before a probe said what it gave");
+			plain.rolled = "Curvy";
+			Check(SH::Decide(cat, plain).tier == SH::Tier::kNone, "S-109: ... and when it gave a preset that may be given at random");
+			plain.rolled = "Slim";
+			bool redrawn = true;
+			for (std::uint32_t id = 0xFF000800; id < 0xFF000840; ++id) {
+				plain.seed = id;
+				const auto r = SH::Decide(cat, plain);
+				redrawn &= r.tier == SH::Tier::kFaction && r.preset != "Slim" && !r.bodyGen;
+			}
+			Check(redrawn, "S-109: a roll of a left-out preset is drawn again from the rest of the random pool");
+			auto all = cat;
+			all.notRandom = { "Curvy", "Slim", "Athletic" };
+			Check(SH::Decide(all, plain).tier == SH::Tier::kNone, "S-109: every preset left out is a config mistake: the roll stands");
+			auto mine = cat;
+			mine.presets.push_back({ .name = "My Slim", .female = true, .marker = "Silhouette_My_Slim", .menu = true, .fit = "full", .installed = true });
+			mine.notRandom.push_back("My Slim");
+			plain.rolled.clear();
+			Check(SH::Decide(mine, plain, true, 100).tier == SH::Tier::kNone, "S-109: an own preset left out is not in the S-99 share either");
+		}
+
+		// S-110: the user's own faction rules, read from the config in game -- the player's own presets allowed
+		{
+			auto cat = *Cat(BaseCatalog());
+			cat.presets.push_back({ .name = "Big Belly", .female = true, .marker = "Silhouette_Big_Belly", .menu = true, .fit = "full", .installed = true });
+			const auto said = SH::ApplyConfig(cat, nlohmann::json{ { "factionFemale",
+				{ { "bosfaction", { "Big Belly", "No Such Preset" } }, { "Gunners.esp|0x00ABCD", "Curvy" }, { "UnknownFaction", { "Curvy" } },
+					{ "Broken|xyz", "Curvy" }, { "RaiderFaction", { "Slim", "Curvy" } } } },
+				{ "factionMale", { { "BoSFaction", "Big Belly" } } } });
+			const auto hasLine = [&](std::string_view a_part) { return std::ranges::any_of(said, [&](const std::string& s) { return s.find(a_part) != std::string::npos; }); };
+			// The two taken go first (in the order the JSON reader lists the keys), then the catalog's two.
+			const auto& r = cat.factionRules;
+			const auto bosAt = std::ranges::find_if(r, [](const SH::FactionRule& a_r) { return a_r.faction.Is("Fallout4.esm", 3000); });
+			Check(r.size() == 4 && bosAt - r.begin() < 2 && bosAt->presets == std::vector<std::string>{ "Big Belly" } && !bosAt->pool,
+				"S-110: an editor id Silhouette knows takes the player's own preset, before the catalog's rules");
+			const auto gunAt = std::ranges::find_if(r, [](const SH::FactionRule& a_r) { return a_r.faction.Is("gunners.esp", 0xABCD); });
+			Check(gunAt - r.begin() < 2 && gunAt->presets == std::vector<std::string>{ "Curvy" }, "S-110: a faction written as Plugin|id, one preset as a string");
+			Check(hasLine("No Such Preset") && hasLine("UnknownFaction") && hasLine("Broken|xyz") && hasLine("no male preset"),
+				"S-110: an unknown preset, faction or id, and a preset of the other sex, are said in the log and left out");
+			Check(!hasLine("\"RaiderFaction\""), "S-110: a rule the catalog already has the same is not taken twice");
+			auto bos = Npc();
+			bos.factions = { { "Fallout4.esm", 3000 } };
+			const auto v2 = SH::Decide(cat, bos, true, 100);
+			Check(v2.tier == SH::Tier::kFaction && v2.preset == "Big Belly", std::format("S-110: their faction gets the player's own preset ({})", v2.why));
+		}
+
 		// S-86: a race with a pool of its own -- its body's sex, its own draw, after the factions
 		auto robots = *c;
 		robots.races.push_back("ServitronRace");

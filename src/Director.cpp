@@ -268,6 +268,14 @@ namespace SH
 			a_session.facts.salt = rec->salt;  // the rules draw as Back to random last left them (S-60)
 		}
 		a_session.eligible = a_sighting.eligible && Distributed(*_catalog, a_session.facts);
+		Judge(a_session);
+	}
+
+	// The rules' verdict, knowing the body the last probe found on them (S-109: a roll never given at random is
+	// drawn again) -- empty until a probe has read them.
+	void Director::Judge(Session& a_session)
+	{
+		a_session.facts.rolled = a_session.probed ? PresetNamedBy(a_session.marker, a_session.stamp) : std::string{};
 		a_session.verdict = Decide(*_catalog, a_session.facts, _settings.factionPools, _settings.ownShare);
 		a_session.blacklisted = a_session.verdict.blacklisted;
 	}
@@ -447,9 +455,10 @@ namespace SH
 			ReconcileRefit(a_ref);
 			return;
 		}
+		Judge(a_session);  // the probe just said which body they have
 		// While the player is picking them, or a picking is being put back, most of what follows waits: it
 		// runs again when that ends (Resettle), not at the next load.
-		a_session.settled = !(_picker.ref == a_ref || _registry.pickings.contains(a_ref) || a_session.restoring);
+		a_session.settled =!(_picker.ref == a_ref || _registry.pickings.contains(a_ref) || a_session.restoring);
 		RebuildChoice(a_ref, a_session);
 		FollowReset(a_ref, a_session);
 		FollowRoll(a_ref, a_session);
@@ -1201,6 +1210,7 @@ namespace SH
 				_registry.resetMet[ref] = s.base;  // decided here, whatever they wear (S-70)
 				const bool ours = KindOf(s.marker) == MarkerKind::kBody && !IEquals(s.marker, kBlacklistMarker);
 				s.facts.salt = 0;  // a rule draws by id alone, as for someone met the first time
+				s.facts.rolled.clear();  // the body on them is about to go: BodyGen rolls anew (S-109 judges what lands)
 				s.verdict = Decide(*_catalog, s.facts, _settings.factionPools, _settings.ownShare);
 				const auto& v = s.verdict;
 				// Eligible: a race Silhouette distributes to (S-11), neither the player nor a dummy. A Silhouette

@@ -32,6 +32,10 @@ order. Each item names where it is settled: `S-#` is a decision in [decisions.md
 - Which races get bodies is a config key (`distributeRaces`, HumanRace by default). Servitron robots are
   not shaped: LooksMenu does not support their race (S-89); an empty list is refused
   rather than read as "everyone" (S-11, S-61).
+- **Presets never given at random, read in game** (S-109): `blacklistedPresetsFromRandomDistribution` keeps them
+  out of every random draw the plugin makes, and a BodyGen roll that lands on one is drawn again from the random pool.
+- **Your own faction rules, read in game** (S-110): `factionFemale` / `factionMale` with your own presets; a faction
+  by the editor id Silhouette knows or as `Plugin.esp|0x123456`; they go before Silhouette's pools.
 - **A race added to `distributeRaces` needs no generator** (S-91): the plugin reads the list at game start,
   and a race the build's BodyGen lines do not name draws from the random pool, at the same weights, by each
   person's own sex -- NPCs made from templates included, which a BodyGen race line would miss. For a race

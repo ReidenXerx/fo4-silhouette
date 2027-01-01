@@ -734,6 +734,10 @@ namespace SH::Game
 			logger::info("races: {} - only this build's races are shaped", error);
 			return;
 		}
+		// S-109, S-110: the presets never given at random and the user's own faction rules, read in game too.
+		for (const auto& line : ApplyConfig(a_catalog, *doc)) {
+			logger::info("config: {}", line);
+		}
 		const auto it = doc->find("distributeRaces");
 		if (it == doc->end() || !it->is_array()) {
 			return;

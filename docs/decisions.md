@@ -1765,3 +1765,32 @@ list that holds none (either tab); a list arriving without any moves the filter 
 Nexus thread 182479932 (two players): Vortex refused the install with "File 'looksmenu.esp' is Active" while
 LooksMenu was installed. The FOMOD required `state="Active"` alone, against FOMOD-STANDARD rule 2; it now takes
 Active OR Inactive (`tools/fomod_pack.py`). A missing LooksMenu still refuses.
+
+## S-109 — Presets never given at random, read in game (aspenator42, the owner 01-01, 0.7.0)
+
+A player finds some presets "fugly" and re-picks people by hand; the owner approved a way to leave presets out of
+the random bodies. OBody's own key does it: `blacklistedPresetsFromRandomDistribution` in
+`Silhouette_presetDistributionConfig.json`. The generator always honoured it (no random line names them), but a
+player cannot run the generator, so the plugin now reads the list at game start too (`ApplyConfig`, Catalog.cpp)
+and keeps the listed presets out of every random draw it makes: Silhouette's own faction pools (S-72), race pools
+(S-86), the random pool of a config race (S-91) and the player's-own-presets share (S-99). BodyGen's own roll
+comes from the generator's files, which cannot learn the list in game: when the probe finds that the roll landed
+on a listed preset, the rules draw them another from the random pool without it (Decide step 5, ActorFacts.rolled,
+Director::Judge), as a faction pool would. A rule that names a listed preset by hand -- a user's faction or name
+rule, a named character's own line, the picker -- still gives it: the list is about random bodies only. A list
+that would leave a pool empty is a config mistake: that pool draws as before. A name no preset has is said in
+Silhouette.log. Someone met before keeps a body they already have until they are met again (S-52 then draws anew
+from the pool without it).
+
+## S-110 — The user's own faction rules read in game, with their own presets (hoschiedo, the owner 01-01, 0.7.0)
+
+hoschiedo (11-19) wanted all Gunners given his own big-belly presets, without "Your own presets on NPCs" (S-99),
+which covers every NPC. `factionFemale` / `factionMale` already existed (OBody's keys), but only the generator read
+them, it resolves factions from the plugins, and it knows nothing of the player's own presets (S-76 read them in
+game: "never a rule's"). Now the plugin reads those keys at game start as well. A faction is its editor id when
+Silhouette has a rule or pool for it (the runtime keeps no editor ids, S-19; the catalog carries them), or
+"Plugin.esp|0x123456" for any other; a preset is any preset the catalog or the player's own SliderPresets have for
+that sex. The rules read in game go before every rule of the catalog (a user's rule beats Silhouette's pools, as
+in S-72) and are plain rules: the MCM faction-pool switch (S-73) and the S-99 share leave them alone, and S-109's
+list does not filter what they name. A rule the catalog already holds the same is not taken twice; whatever cannot
+be resolved is said in Silhouette.log and left out. S-76's "never a rule's" is lifted for the user's own rules.

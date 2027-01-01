@@ -199,6 +199,99 @@ namespace SH
 		return id == a_id && IEquals(plugin, a_plugin);
 	}
 
+	bool Catalog::NotRandom(std::string_view a_preset) const
+	{
+		return std::ranges::any_of(notRandom, [&](const std::string& a_name) { return IEquals(a_name, a_preset); });
+	}
+
+	std::vector<std::string> ApplyConfig(Catalog& a_catalog, const nlohmann::json& a_config)
+	{
+		std::vector<std::string> said;
+		if (!a_config.is_object()) {
+			return said;
+		}
+		// S-109: presets never given at random.
+		if (const auto it = a_config.find("blacklistedPresetsFromRandomDistribution"); it != a_config.end() && it->is_array()) {
+			for (const auto& v : *it) {
+				if (!v.is_string() || v.get<std::string>().empty() || a_catalog.NotRandom(v.get<std::string>())) {
+					continue;
+				}
+				const auto name = v.get<std::string>();
+				a_catalog.notRandom.push_back(name);
+				if (!a_catalog.Find(name, true) && !a_catalog.Find(name, false)) {
+					said.push_back(std::format("never at random: \"{}\" - no preset has that name (check the spelling)", name));
+				}
+			}
+			if (!a_catalog.notRandom.empty()) {
+				said.push_back(std::format("never at random (S-109): {} preset(s) from blacklistedPresetsFromRandomDistribution", a_catalog.notRandom.size()));
+			}
+		}
+		// S-110: the user's own faction rules, read in game -- own presets allowed. A rule the catalog already has the
+		// same is left as it is.
+		std::vector<FactionRule> taken;
+		for (const auto& [key, female] : { std::pair{ "factionFemale", true }, std::pair{ "factionMale", false } }) {
+			const auto it = a_config.find(key);
+			if (it == a_config.end() || !it->is_object()) {
+				continue;
+			}
+			for (const auto& [name, value] : it->items()) {
+				std::vector<std::string> wanted;
+				if (value.is_string()) {
+					wanted.push_back(value.get<std::string>());
+				} else if (value.is_array()) {
+					for (const auto& v : value) {
+						if (v.is_string()) {
+							wanted.push_back(v.get<std::string>());
+						}
+					}
+				}
+				FactionRule rule;
+				rule.editorID = name;
+				rule.female = female;
+				if (const auto bar = name.find('|'); bar != std::string::npos) {
+					rule.faction.plugin = name.substr(0, bar);
+					const auto digits = std::string_view{ name }.substr(bar + 1);
+					const auto hex = digits.starts_with("0x") || digits.starts_with("0X") ? digits.substr(2) : digits;
+					std::uint32_t id = 0;
+					const auto [end, ec] = std::from_chars(hex.data(), hex.data() + hex.size(), id, 16);
+					if (ec != std::errc{} || end != hex.data() + hex.size() || rule.faction.plugin.empty()) {
+						said.push_back(std::format("{} \"{}\": not a faction - write its editor id or \"Plugin.esp|0x123456\"", key, name));
+						continue;
+					}
+					rule.faction.id = id & 0x00FFFFFF;
+				} else {
+					const auto known = std::ranges::find_if(a_catalog.factionRules, [&](const FactionRule& a_r) { return IEquals(a_r.editorID, name); });
+					if (known == a_catalog.factionRules.end()) {
+						said.push_back(std::format("{} \"{}\": Silhouette knows no faction by that editor id - write it as \"Plugin.esp|0x123456\"", key, name));
+						continue;
+					}
+					rule.faction = known->faction;
+				}
+				for (const auto& w : wanted) {
+					if (const auto* p = a_catalog.Find(w, female)) {
+						rule.presets.push_back(p->name);
+					} else {
+						said.push_back(std::format("{} \"{}\": no {} preset \"{}\" - left out", key, name, female ? "female" : "male", w));
+					}
+				}
+				if (rule.presets.empty()) {
+					continue;
+				}
+				const bool compiled = std::ranges::any_of(a_catalog.factionRules, [&](const FactionRule& a_r) {
+					return !a_r.pool && a_r.female == female && a_r.faction.Is(rule.faction.plugin, rule.faction.id) &&
+					       std::ranges::equal(a_r.presets, rule.presets, [](const std::string& a, const std::string& b) { return IEquals(a, b); });
+				});
+				if (compiled) {
+					continue;
+				}
+				said.push_back(std::format("{} \"{}\" -> {} (S-110, read in game)", key, name, rule.presets.size() == 1 ? rule.presets[0] : std::format("{} presets", rule.presets.size())));
+				taken.push_back(std::move(rule));
+			}
+		}
+		a_catalog.factionRules.insert(a_catalog.factionRules.begin(), std::make_move_iterator(taken.begin()), std::make_move_iterator(taken.end()));
+		return said;
+	}
+
 	const Preset* Catalog::Find(std::string_view a_name, bool a_female) const
 	{
 		for (const auto& p : presets) {

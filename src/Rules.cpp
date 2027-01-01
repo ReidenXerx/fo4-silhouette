@@ -37,6 +37,22 @@ namespace SH
 			return a_presets[x % a_presets.size()];
 		}
 
+		// S-109: a pool without the presets the player never wants given at random -- the pool as it is if that
+		// would leave nothing (every preset of it left out is a config mistake, not a reason to give nobody a body).
+		std::vector<std::string> Random(const Catalog& a_catalog, const std::vector<std::string>& a_pool)
+		{
+			if (a_catalog.notRandom.empty()) {
+				return a_pool;
+			}
+			std::vector<std::string> out;
+			for (const auto& p : a_pool) {
+				if (!a_catalog.NotRandom(p)) {
+					out.push_back(p);
+				}
+			}
+			return out.empty() ? a_pool : out;
+		}
+
 		// S-99: whether this person is one of the share who draw from the player's own presets -- from the id and
 		// the salt like Pick, with another key, so who is in the share says nothing about which preset they draw.
 		bool InShare(std::uint32_t a_seed, std::uint32_t a_salt, int a_share)
@@ -63,7 +79,7 @@ namespace SH
 			}
 			std::vector<std::string> own;
 			for (const auto& p : a_catalog.presets) {
-				if (p.installed && p.female == a_actor.female) {
+				if (p.installed && p.female == a_actor.female && !a_catalog.NotRandom(p.name)) {
 					own.push_back(p.name);
 				}
 			}
@@ -142,16 +158,19 @@ namespace SH
 				if (rule.pool && own) {
 					return *own;
 				}
-				auto preset = Pick(rule.presets, a_actor.seed, a_actor.salt);
-				return { Tier::kFaction, preset, rule.presets, std::format("faction {} -> {}", rule.editorID, preset) };
+				// Silhouette's own pools are random draws (S-109); a user's rule gives what it names.
+				auto options = rule.pool ? Random(a_catalog, rule.presets) : rule.presets;
+				auto preset = Pick(options, a_actor.seed, a_actor.salt);
+				return { Tier::kFaction, preset, std::move(options), std::format("faction {} -> {}", rule.editorID, preset) };
 			}
 		}
 
 		// 4b. S-86: a race BodyGen cannot reach draws from its own pool, as a faction's rule does.
 		for (const auto& pool : a_catalog.racePools) {
 			if (pool.female == a_actor.female && IEquals(pool.race, a_actor.race)) {
-				auto preset = Pick(pool.presets, a_actor.seed, a_actor.salt);
-				return { Tier::kFaction, preset, pool.presets, std::format("race {} draws from its own pool (S-86) -> {}", pool.race, preset) };
+				auto options = Random(a_catalog, pool.presets);
+				auto preset = Pick(options, a_actor.seed, a_actor.salt);
+				return { Tier::kFaction, preset, std::move(options), std::format("race {} draws from its own pool (S-86) -> {}", pool.race, preset) };
 			}
 		}
 
@@ -161,12 +180,23 @@ namespace SH
 			return *own;
 		}
 		if (ListedName(a_catalog.runtimeRaces, a_actor.race) && !a_catalog.randomPool[sex].empty()) {
-			auto preset = Pick(a_catalog.randomPool[sex], a_actor.seed, a_actor.salt);
-			return { Tier::kFaction, preset, a_catalog.randomPool[sex],
+			auto options = Random(a_catalog, a_catalog.randomPool[sex]);
+			auto preset = Pick(options, a_actor.seed, a_actor.salt);
+			return { Tier::kFaction, preset, std::move(options),
 				std::format("race {} is in the config, not in this build: the random pool (S-91) -> {}", a_actor.race, preset) };
 		}
 
-		// 5. plugin, race, random: BodyGen's.
+		// 5. plugin, race, random: BodyGen's -- unless its roll landed on a preset the player never wants given at
+		// random (S-109): BodyGen's files are the generator's and cannot learn the config's list in game, so the
+		// plugin draws them another from the random pool. What it draws is a Silhouette body like a pool's.
+		if (!a_actor.rolled.empty() && a_catalog.NotRandom(a_actor.rolled) && !a_catalog.randomPool[sex].empty()) {
+			auto options = Random(a_catalog, a_catalog.randomPool[sex]);
+			if (!a_catalog.NotRandom(options.front())) {
+				auto preset = Pick(options, a_actor.seed, a_actor.salt);
+				return { Tier::kFaction, preset, std::move(options),
+					std::format("BodyGen gave them {}, which is never given at random (S-109) -> {}", a_actor.rolled, preset) };
+			}
+		}
 		return { Tier::kNone, {}, {}, "no runtime rule applies (BodyGen's roll stands)", false, true };
 	}
 }
