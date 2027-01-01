@@ -1752,3 +1752,16 @@ Fix: the re-apply after a loading screen also takes loaded actors in HasBeenComp
 New native `Silhouette:DLL.LoadedCompanions(abFormer)`; `WindowCompanions` (the window holding companions
 still) is unchanged. Protocol 11. Still companions only, not every shaped NPC: a handful of UpdateMorphs per
 loading screen, and nobody else has been reported losing a shape this way.
+
+## S-108 — "Yours" works on the Me tab; the installer takes LooksMenu before it is ticked (01-01, 0.6.9)
+
+Nexus bug 1205572 (DraziWSpy, pad): the picker window's "Yours" filter was greyed on the Me tab, while your own
+presets were listed there under "All". The rule shutting it on Me came from S-79 (0.3.0), when Me listed only
+the generated presets; since S-79 amended (0.3.3) Me takes the plugin's list, your own presets marked `y`, and
+the rule was stale. It stayed hidden while Papyrus handed the mode back as "Me" (the case of an interned string literal); 0.6.5's
+lower-casing made it bite. Now "Yours" is usable on any list that holds one of your presets and greyed on a
+list that holds none (either tab); a list arriving without any moves the filter back to All.
+
+Nexus thread 182479932 (two players): Vortex refused the install with "File 'looksmenu.esp' is Active" while
+LooksMenu was installed. The FOMOD required `state="Active"` alone, against FOMOD-STANDARD rule 2; it now takes
+Active OR Inactive (`tools/fomod_pack.py`). A missing LooksMenu still refuses.

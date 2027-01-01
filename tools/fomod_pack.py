@@ -118,7 +118,12 @@ def module_config(entries):
   <moduleImage path="fomod\\images\\window.jpg"/>
   <moduleDependencies operator="And">
     <gameDependency version="1.10.163.0"/>
-    <fileDependency file="LooksMenu.esp" state="Active"/>
+    <!-- installed = Active OR Inactive (FOMOD-STANDARD rule 2): Vortex can read a ticked LooksMenu as
+         Inactive while the installer runs, and a bare Active refused it (Nexus thread 182479932, 0.6.8) -->
+    <dependencies operator="Or">
+      <fileDependency file="LooksMenu.esp" state="Active"/>
+      <fileDependency file="LooksMenu.esp" state="Inactive"/>
+    </dependencies>
   </moduleDependencies>
   <requiredInstallFiles>
 {chr(10).join(installs)}

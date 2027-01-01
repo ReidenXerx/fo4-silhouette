@@ -153,9 +153,6 @@ package {
 			// 0.6.5: Papyrus hands its string literals back in whichever case was interned first ("Me" for "me"):
 			// X from Me asked for "me" again and never left it (Fo4-mcp's test, 12-22). Compared in lower case here.
 			_mode = a_mode.toLowerCase();
-			if (_mode == "me" && FILTERS[_filter] == "Yours") {
-				_filter = 0;  // the player's own presets are offered for NPCs only
-			}
 			Mount(a_female ? "Female" : "Male", a_build);
 			Paint();
 		}
@@ -175,6 +172,9 @@ package {
 			_status.text = a_status;
 			_busy = false;
 			alpha = 1.0;
+			if (!FilterUsable(_filter)) {
+				_filter = 0;  // "Yours" on a list that holds none of yours would show an empty window
+			}
 			Refilter();
 			if (_wantMode != "") {
 				var want:String = _wantMode;
@@ -456,8 +456,12 @@ package {
 			Send("Silhouette_WindowTarget", a_mode);
 		}
 
+		// 0.6.9: "Yours" is usable on any list that holds your own presets -- the Me tab too. It was shut on Me
+		// when Me listed only the generated presets (S-79); since 0.3.3 Me takes the plugin's list with your own
+		// presets in it (S-79 amended). The old rule only let them through while Papyrus handed "me" back in
+		// another case ("Me"), and 0.6.5's lower-casing closed that gap for good (Nexus bug 1205572).
 		private function FilterUsable(a_index:int):Boolean {
-			return !(FILTERS[a_index] == "Yours" && _mode == "me");
+			return FILTERS[a_index] != "Yours" || _kinds.indexOf("y") >= 0;
 		}
 
 		private function Filter(a_index:int):Function {
