@@ -903,13 +903,15 @@ CHARACTERS = [
 ]
 # S-100: the named people of Tales from the Commonwealth and America Rising 2, a body by role (mod_characters.py).
 CHARACTERS += mod_characters.characters()
+# S-111: their bodies are theirs -- not offered in the pickers (the sidecar says so, silhouette_gen.py reads it).
+MOD_PEOPLE = mod_characters.names()
 
 
 def sidecar():
     return {'about': 'Silhouette Characters: the NPC records each preset of "Silhouette Characters.xml" is bound to '
                      '(tools/pool/characters.py, S-66).',
             'characters': {name: {'sex': sex, 'forms': [[pl, edid, fid] for pl, edid, fid in forms], 'vibe': vibe,
-                                  'values': values}
+                                  'values': values, **({'picker': False} if name in MOD_PEOPLE else {})}
                            for name, sex, forms, vibe, values in CHARACTERS}}
 
 

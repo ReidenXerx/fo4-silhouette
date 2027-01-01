@@ -595,6 +595,16 @@ def merge_characters(cfg, path=CHARACTERS_SIDECAR):
     return bound, kept
 
 
+def off_picker(path=CHARACTERS_SIDECAR):
+    """S-111: the characters whose body is theirs alone (other mods' people by role, S-100/S-111): casefolded
+    names the pickers leave out. Empty without a sidecar -- merge_characters says why."""
+    try:
+        side = json.loads(pathlib.Path(path).read_text(encoding='utf-8'))['characters']
+    except (OSError, ValueError, KeyError):
+        return set()
+    return {name.casefold() for name, c in side.items() if c.get('picker', True) is False}
+
+
 def merge_factions(cfg, path=FACTIONS_SIDECAR, pools=None):
     """S-72: each faction's pool as its faction rule (factionFemale / factionMale), UNDER the user's own -- a
     rule the config or an include already has for the faction and sex wins. Each body is listed as many times
@@ -1967,6 +1977,7 @@ def main():
     # one in MCM (owner, 2026-09-23). The picker offers every preset that fits,
     # zeroed ones included -- OBody shows blacklisted presets in its menu too.
     picker, average, default_index = {}, {}, {}
+    hidden = off_picker(args.characters)
     for g in BODIES:
         entries = []
         for p in presets:
@@ -1976,6 +1987,8 @@ def main():
                 continue
             if p['name'].casefold() in not_random and not cfg.get('blacklistedPresetsShowInOBodyMenu', True):
                 continue
+            if p['name'].casefold() in hidden:
+                continue  # S-111: another mod's person's own body, given by their form-id line only
             target = {k: v for k, v in target_values(p, base[g]).items() if k in morphs_of[g]}
             name = template_name(p)
             entries.append({'display': p['name'], 'marker': name, 'band': p['band'], 'target': target,

@@ -64,6 +64,9 @@ order. Each item names where it is settled: `S-#` is a decision in [decisions.md
   Paradise's settlers; Colonel Whitehill, General Ward, Senator Matthews, Paladin Davenport and more. Their
   bodies come from their role (raider, soldier, officer, ballplayer, ghoul ...) with a fixed variation by name,
   so no two share one. Skinny and Fats Dixon are heavy.
+- **Named people of more mods** (S-111): 353 more people of 52 plugins (Vault 4, Sequel, Herbert, Galac-Tac,
+  Goodneighbor Expanded, Nuka-World story, Chaotic Sun, ...), a body by role like S-100. Role bodies (S-100 and
+  S-111) are not listed in the pickers: they are their people's own.
 - **Ivy wears the body made for her** (S-92, lifting S-90's blacklist of her). Silhouette never changes
   anyone's height. Met her while 0.3.9-0.4.0 left her alone? Reset on her gives her that body.
 - **The Diamond City pack** (S-77): the people the author's saves meet most, each drawn from their story and

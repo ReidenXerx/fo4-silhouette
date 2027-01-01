@@ -1794,3 +1794,23 @@ that sex. The rules read in game go before every rule of the catalog (a user's r
 in S-72) and are plain rules: the MCM faction-pool switch (S-73) and the S-99 share leave them alone, and S-109's
 list does not filter what they name. A rule the catalog already holds the same is not taken twice; whatever cannot
 be resolved is said in Silhouette.log and left out. S-76's "never a rule's" is lifted for the user's own rules.
+
+## S-111 — More mods' named people, and role bodies leave the pickers (DNater98 "and the like", the owner 01-01, 0.7.1)
+
+The owner approved DNater98's request again, this time for the mods "like" Tales from the Commonwealth and America
+Rising 2. A scan of the owner's load order listed every unique, named, adult human or ghoul NPC record a plugin
+defines that Silhouette had no body for (656 records); each got a role from S-100's list (tools/pool/mod_characters.py
+ROLES) by its name and editor id, proposed in one pass and reviewed. 353 people (396 records) of 52 plugins are in:
+Vault 4, Sequel, Herbert, Galac-Tac, the rest of Tales from the Commonwealth and its settlers, Goodneighbor Expanded,
+Nuka-World story, Chaotic Sun, Old Time Religion, the Commonwealth Settlements packs, Gunner and raider packs, and
+more (tools/pool/mod_people.py). Left out: generic ranks and jobs, voices, corpses, robots, children, test and
+template records, plugins that carry no people of their own (weapons, lighting, tweaks), and Ivy's own people
+(CompanionIvy_quest, _Nuka: her author's call, S-90/S-92). A name two people share carries the mod in brackets.
+The bodies are made exactly as S-100's: the role's values moved by a hash of the name. A line whose plugin is not
+installed costs nothing (S-93).
+
+Role bodies are theirs, not bodies to choose: the pickers (MCM, the window, Silhouette:Player) no longer list
+S-100's and S-111's people -- the sidecar marks them `"picker": false` and silhouette_gen.off_picker leaves them
+out. Without that the men's list would have outgrown the window's largest atlas (2048 x 4096, 525 cells). A body
+someone was given from the picker before keeps its record (the catalog still has every preset); it is just not
+offered again. The pickers now list 256 women's and 275 men's presets.

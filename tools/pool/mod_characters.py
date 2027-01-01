@@ -14,6 +14,8 @@ people named only by a job (Settler, Bartender, Auctioneer) are left out.
 """
 import hashlib
 
+import mod_people
+
 from archetypes import CAP_F, LIMIT
 
 TOTC, AR2 = '3DNPC_FO4.esp', 'AmericaRising2.esm'
@@ -102,13 +104,24 @@ def vary(name, sex, values):
 
 
 def characters():
-    """characters.py's rows: (name, sex, [(plugin, editor id, local id)], vibe, values)."""
+    """characters.py's rows: (name, sex, [(plugin, editor id, local id)], vibe, values) -- S-100's people, then
+    S-111's (mod_people.py)."""
     rows = []
     for name, role, forms in PEOPLE:
         sex, vibe, values = ROLES[role]
         mod = 'Tales from the Commonwealth' if forms[0][0] == TOTC else 'America Rising 2'
         rows.append((name, sex, forms, f'{mod}, {vibe}', vary(name, sex, values)))
+    for name, role, plugin, forms in mod_people.PEOPLE:
+        sex, vibe, values = ROLES[role]
+        rows.append((name, sex, [(plugin, edid, local) for edid, local in forms], f'{mod_people.LABELS[plugin]}, {vibe}',
+                     vary(name, sex, values)))
     return rows
+
+
+def names():
+    """S-111: every name this module gives a body. Their bodies are their own: not offered in the pickers (the
+    window's pictures and the Papyrus lists stay the size of the bodies worth choosing)."""
+    return {row[0] for row in characters()}
 
 
 # name, role, [(plugin, editor id, local id)]
